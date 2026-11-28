@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand Primary Colors (Hijau Kampus) -->
+    <color name="primary">#176B45</color>
+    <color name="primary_dark">#104C33</color>
+    <color name="primary_light">#E8F5E9</color>
+    <color name="primary_container">#D1E7DD</color>
+
+    <!-- Secondary Accent Colors (Oranye Hangat) -->
+    <color name="secondary">#FF9F43</color>
+    <color name="secondary_dark">#E5882B</color>
+    <color name="secondary_light">#FFF3E0</color>
+
+    <!-- Background and Surface Colors -->
+    <color name="background">#F7FAF7</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#F1F5F2</color>
+
+    <!-- Text Colors -->
+    <color name="text_primary">#1C2922</color>
+    <color name="text_secondary">#78847D</color>
+    <color name="text_tertiary">#A0ABA5</color>
+    <color name="text_on_primary">#FFFFFF</color>
+
+    <!-- Semantic / Status Colors -->
+    <color name="success">#2E9D61</color>
+    <color name="error">#D94343</color>
+    <color name="warning">#F59E0B</color>
+    <color name="info">#2563EB</color>
+
+    <!-- Status Badge Colors -->
+    <color name="status_menunggu_bg">#FEF3C7</color>
+    <color name="status_menunggu_text">#B45309</color>
+    <color name="status_diproses_bg">#DBEAFE</color>
+    <color name="status_diproses_text">#1D4ED8</color>
+    <color name="status_siap_bg">#EDE9FE</color>
+    <color name="status_siap_text">#6D28D9</color>
+    <color name="status_selesai_bg">#DCFCE7</color>
+    <color name="status_selesai_text">#15803D</color>
+    <color name="status_dibatalkan_bg">#FEE2E2</color>
+    <color name="status_dibatalkan_text">#B91C1C</color>
+
+    <!-- Neutral & Utility -->
+    <color name="divider">#E2E8E4</color>
+    <color name="outline">#CAD5CE</color>
+    <color name="card_stroke">#E5EBE7</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="transparent">#00000000</color>
+</resources>
