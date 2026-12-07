@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "123456789012",
-    "project_id": "kantinkampus-uas",
-    "storage_bucket": "kantinkampus-uas.appspot.com"
+    "project_number": "924877087515",
+    "project_id": "kantinkampus-c5e4d",
+    "storage_bucket": "kantinkampus-c5e4d.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:123456789012:android:abcdef0123456789012345",
+        "mobilesdk_app_id": "1:924877087515:android:94c8a505d1ba73ddb069be",
         "android_client_info": {
           "package_name": "com.ramza.kantinkampus"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDummyKeyForKantinKampusUASDemo"
+          "current_key": "AIzaSyC6Tlwfs5RNlcxJ5ddOmdRmOzxxce883os"
         }
       ],
       "services": {

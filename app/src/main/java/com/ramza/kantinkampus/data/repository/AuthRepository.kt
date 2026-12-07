@@ -4,6 +4,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.ramza.kantinkampus.KantinKampusApp
 import com.ramza.kantinkampus.data.model.User
+import com.ramza.kantinkampus.utils.FirebaseConfigUtils
 import com.ramza.kantinkampus.utils.Resource
 import java.util.UUID
 
@@ -35,7 +36,7 @@ class AuthRepository {
         val auth = getFirebaseAuth()
         val firestore = getFirestore()
 
-        if (auth != null && firestore != null) {
+        if (auth != null && firestore != null && !FirebaseConfigUtils.isDummyFirebaseConfig()) {
             auth.signInWithEmailAndPassword(email, pass)
                 .addOnSuccessListener { authResult ->
                     val uid = authResult.user?.uid ?: ""
@@ -125,7 +126,7 @@ class AuthRepository {
         val auth = getFirebaseAuth()
         val firestore = getFirestore()
 
-        if (auth != null && firestore != null) {
+        if (auth != null && firestore != null && !FirebaseConfigUtils.isDummyFirebaseConfig()) {
             auth.createUserWithEmailAndPassword(email, pass)
                 .addOnSuccessListener { authResult ->
                     val uid = authResult.user?.uid ?: UUID.randomUUID().toString()
@@ -165,7 +166,7 @@ class AuthRepository {
 
     fun sendPasswordReset(email: String, callback: (Resource<String>) -> Unit) {
         val auth = getFirebaseAuth()
-        if (auth != null) {
+        if (auth != null && !FirebaseConfigUtils.isDummyFirebaseConfig()) {
             auth.sendPasswordResetEmail(email)
                 .addOnSuccessListener {
                     callback(Resource.Success("Link reset kata sandi telah dikirim ke $email"))
@@ -190,7 +191,7 @@ class AuthRepository {
             prefHelper.saveUser(updated)
 
             val firestore = getFirestore()
-            if (firestore != null && updated.uid.isNotEmpty()) {
+            if (firestore != null && updated.uid.isNotEmpty() && !FirebaseConfigUtils.isDummyFirebaseConfig()) {
                 firestore.collection("users").document(updated.uid).set(updated)
             }
             callback(Resource.Success(updated))

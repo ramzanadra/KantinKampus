@@ -3,6 +3,7 @@ package com.ramza.kantinkampus.data.repository
 import com.google.firebase.firestore.FirebaseFirestore
 import com.ramza.kantinkampus.KantinKampusApp
 import com.ramza.kantinkampus.data.model.Outlet
+import com.ramza.kantinkampus.utils.FirebaseConfigUtils
 import com.ramza.kantinkampus.utils.Resource
 import com.ramza.kantinkampus.utils.SeedData
 
@@ -18,7 +19,7 @@ class OutletRepository {
 
     fun getOutlets(callback: (Resource<List<Outlet>>) -> Unit) {
         val firestore = getFirestore()
-        if (firestore != null) {
+        if (firestore != null && !FirebaseConfigUtils.isDummyFirebaseConfig()) {
             firestore.collection("outlets").get()
                 .addOnSuccessListener { snapshot ->
                     val list = snapshot.documents.mapNotNull { it.toObject(Outlet::class.java) }

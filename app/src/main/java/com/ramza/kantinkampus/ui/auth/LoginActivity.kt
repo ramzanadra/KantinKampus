@@ -12,6 +12,7 @@ import com.ramza.kantinkampus.R
 import com.ramza.kantinkampus.data.model.User
 import com.ramza.kantinkampus.databinding.ActivityLoginBinding
 import com.ramza.kantinkampus.ui.main.MainActivity
+import com.ramza.kantinkampus.utils.InsetUtils
 import com.ramza.kantinkampus.utils.Resource
 import com.ramza.kantinkampus.viewmodel.AuthViewModel
 
@@ -19,11 +20,13 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
     private val authViewModel: AuthViewModel by viewModels()
+    private var isSubmitting = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        InsetUtils.applySystemBarsPadding(binding.root, applyTop = true, applyBottom = true, includeIme = true)
 
         setupListeners()
         observeViewModel()
@@ -31,10 +34,12 @@ class LoginActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         binding.btnLogin.setOnClickListener {
+            if (isSubmitting) return@setOnClickListener
             val email = binding.etEmail.text?.toString()?.trim().orEmpty()
             val pass = binding.etPassword.text?.toString()?.trim().orEmpty()
 
             if (validate(email, pass)) {
+                isSubmitting = true
                 authViewModel.login(email, pass)
             }
         }
@@ -49,12 +54,16 @@ class LoginActivity : AppCompatActivity() {
 
         // Quick demo shortcuts for UAS evaluation
         binding.btnQuickStudent.setOnClickListener {
+            if (isSubmitting) return@setOnClickListener
+            isSubmitting = true
             binding.etEmail.setText("ramza@mahasiswa.ac.id")
             binding.etPassword.setText("123456")
             authViewModel.login("ramza@mahasiswa.ac.id", "123456")
         }
 
         binding.btnQuickAdmin.setOnClickListener {
+            if (isSubmitting) return@setOnClickListener
+            isSubmitting = true
             binding.etEmail.setText("admin@kantinkampus.com")
             binding.etPassword.setText("123456")
             authViewModel.login("admin@kantinkampus.com", "123456")
@@ -91,12 +100,18 @@ class LoginActivity : AppCompatActivity() {
         authViewModel.loginState.observe(this) { resource ->
             when (resource) {
                 is Resource.Loading -> {
+                    isSubmitting = true
                     binding.progressBarLogin.visibility = View.VISIBLE
                     binding.btnLogin.isEnabled = false
+                    binding.btnQuickStudent.isEnabled = false
+                    binding.btnQuickAdmin.isEnabled = false
                 }
                 is Resource.Success -> {
+                    isSubmitting = false
                     binding.progressBarLogin.visibility = View.GONE
                     binding.btnLogin.isEnabled = true
+                    binding.btnQuickStudent.isEnabled = true
+                    binding.btnQuickAdmin.isEnabled = true
                     Toast.makeText(this, getString(R.string.success_login), Toast.LENGTH_SHORT).show()
                     val intent = Intent(this, MainActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -104,8 +119,11 @@ class LoginActivity : AppCompatActivity() {
                     finish()
                 }
                 is Resource.Error -> {
+                    isSubmitting = false
                     binding.progressBarLogin.visibility = View.GONE
                     binding.btnLogin.isEnabled = true
+                    binding.btnQuickStudent.isEnabled = true
+                    binding.btnQuickAdmin.isEnabled = true
                     Snackbar.make(binding.root, resource.message ?: getString(R.string.error_login_failed), Snackbar.LENGTH_LONG).show()
                 }
             }

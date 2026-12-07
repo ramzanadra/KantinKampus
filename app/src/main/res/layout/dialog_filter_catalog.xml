@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true">
+
+<LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -83,6 +88,7 @@
             android:id="@+id/rbSortCheapest"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:text="@string/sort_cheapest"
             android:textColor="@color/text_primary" />
 
@@ -90,6 +96,7 @@
             android:id="@+id/rbSortExpensive"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:text="@string/sort_expensive"
             android:textColor="@color/text_primary" />
 
@@ -97,6 +104,7 @@
             android:id="@+id/rbSortNameAz"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:text="@string/sort_name_az"
             android:textColor="@color/text_primary" />
     </RadioGroup>
@@ -113,6 +121,7 @@
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:text="@string/btn_reset_filter"
             android:textColor="@color/error" />
 
@@ -122,6 +131,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:minHeight="48dp"
             android:text="@string/btn_apply_filter" />
     </LinearLayout>
 </LinearLayout>
+</ScrollView>

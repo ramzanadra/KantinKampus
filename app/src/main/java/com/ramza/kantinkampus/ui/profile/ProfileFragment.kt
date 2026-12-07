@@ -25,6 +25,7 @@ class ProfileFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val authViewModel: AuthViewModel by activityViewModels()
+    private var isOpeningScreen = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -44,18 +45,26 @@ class ProfileFragment : Fragment() {
 
     private fun setupListeners() {
         binding.btnEditProfile.setOnClickListener {
+            if (isOpeningScreen) return@setOnClickListener
+            isOpeningScreen = true
             startActivity(Intent(requireContext(), EditProfileActivity::class.java))
         }
 
         binding.rowAdminMenu.setOnClickListener {
+            if (isOpeningScreen) return@setOnClickListener
+            isOpeningScreen = true
             startActivity(Intent(requireContext(), AdminMenuActivity::class.java))
         }
 
         binding.rowAdminOrders.setOnClickListener {
+            if (isOpeningScreen) return@setOnClickListener
+            isOpeningScreen = true
             startActivity(Intent(requireContext(), AdminOrdersActivity::class.java))
         }
 
         binding.rowProfileMap.setOnClickListener {
+            if (isOpeningScreen) return@setOnClickListener
+            isOpeningScreen = true
             startActivity(Intent(requireContext(), MapsActivity::class.java))
         }
 
@@ -140,6 +149,7 @@ class ProfileFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        isOpeningScreen = false
         displayUserData(authViewModel.getCurrentUser() ?: KantinKampusApp.prefHelper.getUser())
     }
 

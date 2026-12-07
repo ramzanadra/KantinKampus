@@ -34,6 +34,7 @@ class HomeFragment : Fragment() {
 
     private lateinit var categoryAdapter: CategoryAdapter
     private lateinit var menuAdapter: MenuAdapter
+    private var isOpeningScreen = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -64,8 +65,7 @@ class HomeFragment : Fragment() {
 
     private fun setupCategories() {
         categoryAdapter = CategoryAdapter(MenuItem.ALL_CATEGORIES) { selectedCategory ->
-            // Switch to catalog with this category selected
-            (activity as? MainActivity)?.switchTab(R.id.navigation_catalog)
+            (activity as? MainActivity)?.openCatalogWithCategory(selectedCategory)
         }
         binding.rvHomeCategories.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
@@ -75,6 +75,8 @@ class HomeFragment : Fragment() {
     private fun setupMenusRecyclerView() {
         menuAdapter = MenuAdapter(
             onItemClick = { item ->
+                if (isOpeningScreen) return@MenuAdapter
+                isOpeningScreen = true
                 val intent = Intent(requireContext(), DetailMenuActivity::class.java).apply {
                     putExtra(DetailMenuActivity.EXTRA_MENU_ID, item.menuId)
                 }
@@ -102,6 +104,8 @@ class HomeFragment : Fragment() {
         }
 
         binding.cardMapShortcut.setOnClickListener {
+            if (isOpeningScreen) return@setOnClickListener
+            isOpeningScreen = true
             startActivity(Intent(requireContext(), MapsActivity::class.java))
         }
 
@@ -151,6 +155,7 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        isOpeningScreen = false
         setupGreeting()
         menuViewModel.loadPopularMenus()
     }

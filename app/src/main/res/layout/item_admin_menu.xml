@@ -69,10 +69,11 @@
 
         <ImageButton
             android:id="@+id/btnEditMenu"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Edit Menu"
+            android:padding="12dp"
             android:src="@drawable/ic_edit"
             app:layout_constraintEnd_toStartOf="@id/btnDeleteMenu"
             app:layout_constraintTop_toTopOf="parent"
@@ -80,10 +81,11 @@
 
         <ImageButton
             android:id="@+id/btnDeleteMenu"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Hapus Menu"
+            android:padding="12dp"
             android:src="@drawable/ic_delete"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"

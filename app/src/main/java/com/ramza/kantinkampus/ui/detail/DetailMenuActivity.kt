@@ -1,6 +1,7 @@
 package com.ramza.kantinkampus.ui.detail
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -10,6 +11,7 @@ import com.ramza.kantinkampus.R
 import com.ramza.kantinkampus.data.model.MenuItem
 import com.ramza.kantinkampus.databinding.ActivityDetailMenuBinding
 import com.ramza.kantinkampus.utils.CurrencyUtils
+import com.ramza.kantinkampus.utils.InsetUtils
 import com.ramza.kantinkampus.utils.Resource
 import com.ramza.kantinkampus.viewmodel.CartViewModel
 import com.ramza.kantinkampus.viewmodel.MenuViewModel
@@ -26,11 +28,19 @@ class DetailMenuActivity : AppCompatActivity() {
 
     private var currentMenuItem: MenuItem? = null
     private var quantity: Int = 1
+    private var isAdding = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityDetailMenuBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        InsetUtils.applyTopMarginForStatusBar(binding.btnBackDetail)
+        InsetUtils.applySystemBarsPadding(
+            binding.layoutDetailBottomContent,
+            applyTop = false,
+            applyBottom = true
+        )
 
         val menuId = intent.getStringExtra(EXTRA_MENU_ID).orEmpty()
         if (menuId.isEmpty()) {
@@ -52,6 +62,8 @@ class DetailMenuActivity : AppCompatActivity() {
             if (quantity > 1) {
                 quantity--
                 updateQuantityAndTotal()
+            } else {
+                Toast.makeText(this, getString(R.string.min_quantity_warning), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -61,12 +73,15 @@ class DetailMenuActivity : AppCompatActivity() {
         }
 
         binding.btnAddToCart.setOnClickListener {
+            if (isAdding) return@setOnClickListener
             val item = currentMenuItem
             if (item != null) {
                 if (!item.available) {
                     Toast.makeText(this, getString(R.string.item_unavailable_warning), Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
+                isAdding = true
+                binding.btnAddToCart.isEnabled = false
                 cartViewModel.addToCart(item, quantity)
                 Toast.makeText(this, getString(R.string.added_to_cart_success), Toast.LENGTH_SHORT).show()
                 finish()
@@ -115,10 +130,12 @@ class DetailMenuActivity : AppCompatActivity() {
         if (item.available) {
             binding.tvDetailAvailability.text = getString(R.string.status_available)
             binding.tvDetailAvailability.setTextColor(ContextCompat.getColor(this, R.color.primary))
+            binding.tvDetailUnavailableReason.visibility = View.GONE
             binding.btnAddToCart.isEnabled = true
         } else {
             binding.tvDetailAvailability.text = getString(R.string.status_unavailable)
             binding.tvDetailAvailability.setTextColor(ContextCompat.getColor(this, R.color.error))
+            binding.tvDetailUnavailableReason.visibility = View.VISIBLE
             binding.btnAddToCart.isEnabled = false
         }
 

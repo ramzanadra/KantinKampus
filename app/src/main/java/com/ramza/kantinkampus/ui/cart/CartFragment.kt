@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import com.ramza.kantinkampus.R
 import com.ramza.kantinkampus.adapter.CartAdapter
 import com.ramza.kantinkampus.data.model.CartItem
@@ -24,6 +25,7 @@ class CartFragment : Fragment() {
 
     private val cartViewModel: CartViewModel by activityViewModels()
     private lateinit var cartAdapter: CartAdapter
+    private var isOpeningCheckout = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -68,9 +70,13 @@ class CartFragment : Fragment() {
         }
 
         binding.btnCheckout.setOnClickListener {
+            if (isOpeningCheckout) return@setOnClickListener
             val items = cartViewModel.cartItems.value.orEmpty()
             if (items.isNotEmpty()) {
+                isOpeningCheckout = true
                 startActivity(Intent(requireContext(), CheckoutActivity::class.java))
+            } else {
+                Snackbar.make(binding.root, getString(R.string.error_empty_cart_checkout), Snackbar.LENGTH_SHORT).show()
             }
         }
 
@@ -111,6 +117,11 @@ class CartFragment : Fragment() {
                 binding.tvCartTotalPrice.text = CurrencyUtils.formatRupiah(total)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        isOpeningCheckout = false
     }
 
     override fun onDestroyView() {

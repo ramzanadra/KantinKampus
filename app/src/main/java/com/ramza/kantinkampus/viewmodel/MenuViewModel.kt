@@ -70,9 +70,9 @@ class MenuViewModel(private val repository: MenuRepository = MenuRepository()) :
         }
     }
 
-    fun toggleAvailability(menuId: String, isAvailable: Boolean, onDone: () -> Unit) {
-        repository.toggleAvailability(menuId, isAvailable) {
-            onDone()
+    fun toggleAvailability(menuId: String, isAvailable: Boolean, onDone: (Resource<Boolean>) -> Unit) {
+        repository.toggleAvailability(menuId, isAvailable) { result ->
+            onDone(result)
         }
     }
 

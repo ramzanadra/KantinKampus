@@ -1,5 +1,6 @@
 package com.ramza.kantinkampus.ui.main
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -11,32 +12,64 @@ import com.ramza.kantinkampus.ui.catalog.CatalogFragment
 import com.ramza.kantinkampus.ui.home.HomeFragment
 import com.ramza.kantinkampus.ui.orders.OrdersFragment
 import com.ramza.kantinkampus.ui.profile.ProfileFragment
+import com.ramza.kantinkampus.utils.InsetUtils
 import com.ramza.kantinkampus.viewmodel.CartViewModel
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        const val EXTRA_TARGET_TAB = "extra_target_tab"
+    }
+
     private lateinit var binding: ActivityMainBinding
     private val cartViewModel: CartViewModel by viewModels()
 
-    private val homeFragment = HomeFragment()
-    private val catalogFragment = CatalogFragment()
-    private val cartFragment = CartFragment()
-    private val ordersFragment = OrdersFragment()
-    private val profileFragment = ProfileFragment()
+    private lateinit var homeFragment: HomeFragment
+    private lateinit var catalogFragment: CatalogFragment
+    private lateinit var cartFragment: CartFragment
+    private lateinit var ordersFragment: OrdersFragment
+    private lateinit var profileFragment: ProfileFragment
 
-    private var activeFragment: Fragment = homeFragment
+    private var activeFragment: Fragment? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        InsetUtils.applySystemBarsPadding(
+            binding.navHostFragment,
+            applyTop = true,
+            applyBottom = false
+        )
+
         setupBottomNavigation(savedInstanceState)
         observeCartBadge()
+        handleTargetTabIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleTargetTabIntent(intent)
+    }
+
+    private fun handleTargetTabIntent(intent: Intent?) {
+        val targetTab = intent?.getIntExtra(EXTRA_TARGET_TAB, -1) ?: -1
+        if (targetTab != -1) {
+            intent?.removeExtra(EXTRA_TARGET_TAB)
+            switchTab(targetTab)
+        }
     }
 
     private fun setupBottomNavigation(savedInstanceState: Bundle?) {
         if (savedInstanceState == null) {
+            homeFragment = HomeFragment()
+            catalogFragment = CatalogFragment()
+            cartFragment = CartFragment()
+            ordersFragment = OrdersFragment()
+            profileFragment = ProfileFragment()
+
             supportFragmentManager.beginTransaction()
                 .add(R.id.nav_host_fragment, profileFragment, "profile").hide(profileFragment)
                 .add(R.id.nav_host_fragment, ordersFragment, "orders").hide(ordersFragment)
@@ -45,6 +78,14 @@ class MainActivity : AppCompatActivity() {
                 .add(R.id.nav_host_fragment, homeFragment, "home")
                 .commit()
             activeFragment = homeFragment
+        } else {
+            homeFragment = (supportFragmentManager.findFragmentByTag("home") as? HomeFragment) ?: HomeFragment()
+            catalogFragment = (supportFragmentManager.findFragmentByTag("catalog") as? CatalogFragment) ?: CatalogFragment()
+            cartFragment = (supportFragmentManager.findFragmentByTag("cart") as? CartFragment) ?: CartFragment()
+            ordersFragment = (supportFragmentManager.findFragmentByTag("orders") as? OrdersFragment) ?: OrdersFragment()
+            profileFragment = (supportFragmentManager.findFragmentByTag("profile") as? ProfileFragment) ?: ProfileFragment()
+            activeFragment = listOf(homeFragment, catalogFragment, cartFragment, ordersFragment, profileFragment)
+                .firstOrNull { !it.isHidden } ?: homeFragment
         }
 
         binding.bottomNavigationView.setOnItemSelectedListener { item ->
@@ -78,13 +119,21 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNavigationView.selectedItemId = menuItemId
     }
 
+    fun openCatalogWithCategory(category: String) {
+        binding.bottomNavigationView.selectedItemId = R.id.navigation_catalog
+        catalogFragment.selectCategory(category)
+    }
+
     private fun switchFragment(target: Fragment) {
-        if (activeFragment != target) {
-            supportFragmentManager.beginTransaction()
-                .hide(activeFragment)
-                .show(target)
-                .commit()
+        val current = activeFragment
+        if (current !== target) {
+            val tx = supportFragmentManager.beginTransaction()
+            if (current != null) tx.hide(current)
+            tx.show(target).commit()
             activeFragment = target
+            if (target === ordersFragment) {
+                ordersFragment.refreshOrders()
+            }
         }
     }
 

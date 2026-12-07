@@ -13,6 +13,7 @@ import com.bumptech.glide.Glide
 import com.ramza.kantinkampus.R
 import com.ramza.kantinkampus.data.model.MenuItem
 import com.ramza.kantinkampus.databinding.ActivityAddEditMenuBinding
+import com.ramza.kantinkampus.utils.InsetUtils
 import com.ramza.kantinkampus.utils.Resource
 import com.ramza.kantinkampus.utils.SeedData
 import com.ramza.kantinkampus.viewmodel.MenuViewModel
@@ -29,6 +30,7 @@ class AddEditMenuActivity : AppCompatActivity() {
     private var editingMenuId: String = ""
     private var selectedImageUri: Uri? = null
     private var currentImageUrl: String = ""
+    private var isSaving = false
 
     private val categories = listOf(
         MenuItem.CATEGORY_MAKANAN,
@@ -53,6 +55,7 @@ class AddEditMenuActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityAddEditMenuBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        InsetUtils.applySystemBarsPadding(binding.root, applyTop = true, applyBottom = true, includeIme = true)
 
         editingMenuId = intent.getStringExtra(EXTRA_MENU_ID).orEmpty()
 
@@ -92,6 +95,7 @@ class AddEditMenuActivity : AppCompatActivity() {
         }
 
         binding.btnSaveAddEditMenu.setOnClickListener {
+            if (isSaving) return@setOnClickListener
             val name = binding.etAddEditName.text?.toString()?.trim().orEmpty()
             val priceStr = binding.etAddEditPrice.text?.toString()?.trim().orEmpty()
             val category = binding.actvAddEditCategory.text?.toString()?.trim().orEmpty()
@@ -100,6 +104,8 @@ class AddEditMenuActivity : AppCompatActivity() {
             val isAvailable = binding.switchAddEditAvailable.isChecked
 
             if (validate(name, priceStr, category, outletName, desc)) {
+                isSaving = true
+                binding.btnSaveAddEditMenu.isEnabled = false
                 val price = priceStr.toDouble()
                 val matchedOutlet = SeedData.outlets.find { it.name == outletName }
                 val outletId = matchedOutlet?.outletId ?: "outlet_01"
@@ -145,6 +151,20 @@ class AddEditMenuActivity : AppCompatActivity() {
             binding.tilAddEditPrice.error = null
         }
 
+        if (category.isEmpty()) {
+            binding.tilAddEditCategory.error = getString(R.string.error_select_category)
+            isValid = false
+        } else {
+            binding.tilAddEditCategory.error = null
+        }
+
+        if (outlet.isEmpty()) {
+            binding.tilAddEditOutlet.error = getString(R.string.error_select_outlet)
+            isValid = false
+        } else {
+            binding.tilAddEditOutlet.error = null
+        }
+
         if (desc.isEmpty()) {
             binding.tilAddEditDesc.error = getString(R.string.error_empty_field)
             isValid = false
@@ -179,16 +199,19 @@ class AddEditMenuActivity : AppCompatActivity() {
         menuViewModel.saveMenuState.observe(this) { res ->
             when (res) {
                 is Resource.Loading -> {
+                    isSaving = true
                     binding.progressBarAddEdit.visibility = View.VISIBLE
                     binding.btnSaveAddEditMenu.isEnabled = false
                 }
                 is Resource.Success -> {
+                    isSaving = false
                     binding.progressBarAddEdit.visibility = View.GONE
                     binding.btnSaveAddEditMenu.isEnabled = true
                     Toast.makeText(this, getString(R.string.save_menu_success), Toast.LENGTH_SHORT).show()
                     finish()
                 }
                 is Resource.Error -> {
+                    isSaving = false
                     binding.progressBarAddEdit.visibility = View.GONE
                     binding.btnSaveAddEditMenu.isEnabled = true
                     Toast.makeText(this, res.message ?: "Gagal menyimpan menu", Toast.LENGTH_SHORT).show()

@@ -24,6 +24,7 @@ class OrdersFragment : Fragment() {
     private val orderViewModel: OrderViewModel by activityViewModels()
 
     private lateinit var orderAdapter: OrderAdapter
+    private var isOpeningDetail = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -45,6 +46,8 @@ class OrdersFragment : Fragment() {
 
     private fun setupRecyclerView() {
         orderAdapter = OrderAdapter(emptyList()) { order ->
+            if (isOpeningDetail) return@OrderAdapter
+            isOpeningDetail = true
             val intent = Intent(requireContext(), OrderDetailActivity::class.java).apply {
                 putExtra(OrderDetailActivity.EXTRA_ORDER_ID, order.orderId)
             }
@@ -98,8 +101,22 @@ class OrdersFragment : Fragment() {
         }
     }
 
+    fun refreshOrders() {
+        if (isAdded) {
+            loadOrders()
+        }
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden && isAdded) {
+            loadOrders()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        isOpeningDetail = false
         loadOrders()
     }
 

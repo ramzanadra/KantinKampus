@@ -44,10 +44,11 @@
 
         <ImageButton
             android:id="@+id/btnDeleteCartItem"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/btn_delete"
+            android:padding="12dp"
             android:src="@drawable/ic_delete"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -89,10 +90,12 @@
 
             <ImageButton
                 android:id="@+id/btnMinus"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_quantity_button"
                 android:contentDescription="Kurangi"
+                android:padding="12dp"
+                android:scaleType="centerInside"
                 android:src="@drawable/ic_remove"
                 app:tint="@color/primary" />
 
@@ -108,10 +111,12 @@
 
             <ImageButton
                 android:id="@+id/btnPlus"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_quantity_button"
                 android:contentDescription="Tambah"
+                android:padding="12dp"
+                android:scaleType="centerInside"
                 android:src="@drawable/ic_add"
                 app:tint="@color/primary" />
         </LinearLayout>

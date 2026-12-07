@@ -93,6 +93,11 @@
     <string name="btn_add_to_cart">Tambah ke Keranjang</string>
     <string name="added_to_cart_success">Menu berhasil ditambahkan ke keranjang</string>
     <string name="item_unavailable_warning">Maaf, menu ini sedang habis.</string>
+    <string name="min_quantity_warning">Jumlah pesanan minimal 1</string>
+    <string name="error_invalid_price_range">Harga minimum tidak boleh lebih besar dari harga maksimum</string>
+    <string name="error_open_maps">Tidak ada aplikasi peta atau browser untuk membuka navigasi.</string>
+    <string name="error_update_status_failed">Gagal memperbarui status pesanan.</string>
+    <string name="error_delete_menu_failed">Gagal menghapus menu.</string>
 
     <!-- Cart Screen -->
     <string name="cart_title">Keranjang Belanja</string>
@@ -117,9 +122,17 @@
     <string name="payment_cash_canteen">Bayar Tunai di Kantin (Kasir Outlet)</string>
     <string name="payment_method_desc">Lakukan pembayaran tunai saat mengambil pesanan di stan kantin.</string>
     <string name="btn_create_order">Buat Pesanan Sekarang</string>
+    <string name="order_processing">Memproses pesanan&#8230;</string>
     <string name="order_success_title">Pesanan Berhasil Dibuat!</string>
     <string name="order_success_msg">Pesanan Anda telah diterima kantin dengan nomor #%1$s. Silakan pantau status di menu Riwayat Pesanan.</string>
     <string name="view_order_history">Lihat Riwayat Pesanan</string>
+    <string name="default_customer_name">Mahasiswa</string>
+    <string name="error_empty_cart_checkout">Keranjang belanja kosong. Tambahkan menu terlebih dahulu.</string>
+    <string name="error_invalid_user_session">Sesi pengguna tidak ditemukan. Silakan masuk kembali.</string>
+    <string name="error_select_payment_method">Pilih metode pembayaran terlebih dahulu.</string>
+    <string name="error_create_order_failed">Gagal membuat pesanan. Silakan coba lagi.</string>
+    <string name="error_no_internet">Tidak ada koneksi internet. Periksa jaringan Anda lalu coba lagi.</string>
+    <string name="error_order_timeout">Koneksi ke server habis waktu. Periksa internet Anda lalu coba lagi.</string>
 
     <!-- Orders Screen -->
     <string name="orders_title">Riwayat Pesanan</string>
@@ -177,6 +190,15 @@
     <string name="dialog_delete_menu_msg">Apakah Anda yakin ingin menghapus \"%1$s\" dari daftar menu?</string>
     <string name="save_menu_success">Menu berhasil disimpan!</string>
     <string name="delete_menu_success">Menu berhasil dihapus!</string>
+    <string name="error_open_maps_failed">Tidak ada aplikasi peta atau peramban yang tersedia.</string>
+    <string name="error_load_outlets_failed">Gagal memuat lokasi stan kantin.</string>
+    <string name="error_load_menus_failed">Gagal memuat daftar menu.</string>
+    <string name="error_load_orders_failed">Gagal memuat daftar pesanan.</string>
+    <string name="error_select_category">Pilih kategori menu.</string>
+    <string name="error_select_outlet">Pilih stan/outlet kantin.</string>
+    <string name="error_toggle_availability_failed">Gagal memperbarui ketersediaan menu.</string>
+    <string name="updating_status_label">Memperbarui status&#8230;</string>
+    <string name="saving_label">Menyimpan&#8230;</string>
 
     <!-- States: Empty, Loading, Error -->
     <string name="loading_data">Memuat data&#8230;</string>

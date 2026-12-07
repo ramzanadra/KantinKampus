@@ -15,6 +15,7 @@ import com.ramza.kantinkampus.data.model.Order
 import com.ramza.kantinkampus.databinding.ActivityOrderDetailBinding
 import com.ramza.kantinkampus.utils.CurrencyUtils
 import com.ramza.kantinkampus.utils.DateUtils
+import com.ramza.kantinkampus.utils.InsetUtils
 import com.ramza.kantinkampus.utils.Resource
 import com.ramza.kantinkampus.viewmodel.AuthViewModel
 import com.ramza.kantinkampus.viewmodel.OrderViewModel
@@ -30,11 +31,13 @@ class OrderDetailActivity : AppCompatActivity() {
     private val authViewModel: AuthViewModel by viewModels()
 
     private var currentOrder: Order? = null
+    private var isUpdatingStatus = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityOrderDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        InsetUtils.applySystemBarsPadding(binding.root, applyTop = true, applyBottom = true)
 
         val orderId = intent.getStringExtra(EXTRA_ORDER_ID).orEmpty()
         if (orderId.isEmpty()) {
@@ -51,6 +54,7 @@ class OrderDetailActivity : AppCompatActivity() {
         binding.btnBackOrderDetail.setOnClickListener { finish() }
 
         binding.btnUpdateOrderStatus.setOnClickListener {
+            if (isUpdatingStatus) return@setOnClickListener
             showStatusUpdateDialog()
         }
     }
@@ -135,12 +139,29 @@ class OrderDetailActivity : AppCompatActivity() {
                 selectedIndex = which
             }
             .setPositiveButton(getString(R.string.btn_confirm)) { _, _ ->
+                if (isUpdatingStatus) return@setPositiveButton
                 val newStatus = statuses[selectedIndex]
                 val orderId = currentOrder?.orderId ?: return@setPositiveButton
-                orderViewModel.updateStatus(orderId, newStatus) {
-                    currentOrder = currentOrder?.copy(status = newStatus)
-                    currentOrder?.let { displayOrder(it) }
-                    Toast.makeText(this, "Status berhasil diperbarui: $newStatus", Toast.LENGTH_SHORT).show()
+                isUpdatingStatus = true
+                binding.btnUpdateOrderStatus.isEnabled = false
+                binding.btnUpdateOrderStatus.text = getString(R.string.updating_status_label)
+                binding.progressBarOrderDetail.visibility = View.VISIBLE
+                orderViewModel.updateStatus(orderId, newStatus) { res ->
+                    isUpdatingStatus = false
+                    binding.btnUpdateOrderStatus.isEnabled = true
+                    binding.btnUpdateOrderStatus.text = getString(R.string.btn_update_status)
+                    binding.progressBarOrderDetail.visibility = View.GONE
+                    if (res is Resource.Success) {
+                        currentOrder = currentOrder?.copy(status = newStatus)
+                        currentOrder?.let { displayOrder(it) }
+                        Toast.makeText(this, "Status berhasil diperbarui: $newStatus", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(
+                            this,
+                            res.message ?: getString(R.string.error_update_status_failed),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             }
             .setNegativeButton(getString(R.string.btn_cancel), null)

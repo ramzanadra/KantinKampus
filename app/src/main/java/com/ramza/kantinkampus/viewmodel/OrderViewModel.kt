@@ -12,8 +12,8 @@ class OrderViewModel(private val repository: OrderRepository = OrderRepository()
     private val _ordersState = MutableLiveData<Resource<List<Order>>>()
     val ordersState: LiveData<Resource<List<Order>>> = _ordersState
 
-    private val _createOrderState = MutableLiveData<Resource<Order>>()
-    val createOrderState: LiveData<Resource<Order>> = _createOrderState
+    private val _createOrderState = MutableLiveData<Resource<Order>?>()
+    val createOrderState: LiveData<Resource<Order>?> = _createOrderState
 
     private val _updateStatusState = MutableLiveData<Resource<Boolean>>()
     val updateStatusState: LiveData<Resource<Boolean>> = _updateStatusState
@@ -26,17 +26,23 @@ class OrderViewModel(private val repository: OrderRepository = OrderRepository()
     }
 
     fun createOrder(order: Order) {
+        if (_createOrderState.value is Resource.Loading) return
         _createOrderState.value = Resource.Loading()
         repository.createOrder(order) { result ->
             _createOrderState.postValue(result)
         }
     }
 
-    fun updateStatus(orderId: String, newStatus: String, onDone: () -> Unit) {
+    fun clearCreateOrderState() {
+        _createOrderState.value = null
+    }
+
+    fun updateStatus(orderId: String, newStatus: String, onDone: (Resource<Boolean>) -> Unit) {
+        if (_updateStatusState.value is Resource.Loading) return
         _updateStatusState.value = Resource.Loading()
         repository.updateOrderStatus(orderId, newStatus) { result ->
             _updateStatusState.postValue(result)
-            onDone()
+            onDone(result)
         }
     }
 }

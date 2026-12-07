@@ -42,6 +42,8 @@ class CatalogFragment : Fragment() {
     private var currentMinPrice: Double? = null
     private var currentMaxPrice: Double? = null
     private var currentSortBy: String? = null
+    private var isOpeningDetail = false
+    private var filterDialog: AlertDialog? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -77,6 +79,8 @@ class CatalogFragment : Fragment() {
     private fun setupMenusRecyclerView() {
         menuAdapter = MenuAdapter(
             onItemClick = { item ->
+                if (isOpeningDetail) return@MenuAdapter
+                isOpeningDetail = true
                 val intent = Intent(requireContext(), DetailMenuActivity::class.java).apply {
                     putExtra(DetailMenuActivity.EXTRA_MENU_ID, item.menuId)
                 }
@@ -111,6 +115,7 @@ class CatalogFragment : Fragment() {
 
     private fun setupFilterButton() {
         binding.btnFilter.setOnClickListener {
+            if (filterDialog?.isShowing == true) return@setOnClickListener
             showFilterDialog()
         }
     }
@@ -120,6 +125,7 @@ class CatalogFragment : Fragment() {
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setView(dialogBinding.root)
             .create()
+        filterDialog = dialog
 
         if (currentMinPrice != null && currentMinPrice!! > 0) {
             dialogBinding.etMinPrice.setText(currentMinPrice!!.toInt().toString())
@@ -147,8 +153,16 @@ class CatalogFragment : Fragment() {
             val minStr = dialogBinding.etMinPrice.text?.toString()?.trim()
             val maxStr = dialogBinding.etMaxPrice.text?.toString()?.trim()
 
-            currentMinPrice = minStr?.toDoubleOrNull()
-            currentMaxPrice = maxStr?.toDoubleOrNull()
+            val parsedMin = minStr?.toDoubleOrNull()
+            val parsedMax = maxStr?.toDoubleOrNull()
+            if (parsedMin != null && parsedMax != null && parsedMin > parsedMax) {
+                dialogBinding.tilMinPrice.error = getString(R.string.error_invalid_price_range)
+                return@setOnClickListener
+            }
+            dialogBinding.tilMinPrice.error = null
+
+            currentMinPrice = parsedMin
+            currentMaxPrice = parsedMax
 
             currentSortBy = when {
                 dialogBinding.rbSortCheapest.isChecked -> "CHEAPEST"
@@ -188,6 +202,14 @@ class CatalogFragment : Fragment() {
             binding.tvActiveFilterInfo.text = "Filter Aktif: ${filterParts.joinToString(" | ")}"
         } else {
             binding.tvActiveFilterInfo.visibility = View.GONE
+        }
+    }
+
+    fun selectCategory(category: String) {
+        currentCategory = category
+        if (isAdded) {
+            categoryAdapter.setSelectedCategory(category)
+            loadCatalog()
         }
     }
 
@@ -242,10 +264,13 @@ class CatalogFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        isOpeningDetail = false
         loadCatalog()
     }
 
     override fun onDestroyView() {
+        filterDialog?.dismiss()
+        filterDialog = null
         super.onDestroyView()
         _binding = null
     }

@@ -12,6 +12,7 @@ import com.ramza.kantinkampus.R
 import com.ramza.kantinkampus.data.model.User
 import com.ramza.kantinkampus.databinding.ActivityRegisterBinding
 import com.ramza.kantinkampus.ui.main.MainActivity
+import com.ramza.kantinkampus.utils.InsetUtils
 import com.ramza.kantinkampus.utils.Resource
 import com.ramza.kantinkampus.viewmodel.AuthViewModel
 
@@ -19,11 +20,13 @@ class RegisterActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityRegisterBinding
     private val authViewModel: AuthViewModel by viewModels()
+    private var isSubmitting = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        InsetUtils.applySystemBarsPadding(binding.root, applyTop = true, applyBottom = true, includeIme = true)
 
         setupListeners()
         observeViewModel()
@@ -35,6 +38,7 @@ class RegisterActivity : AppCompatActivity() {
         binding.tvGoToLogin.setOnClickListener { finish() }
 
         binding.btnRegister.setOnClickListener {
+            if (isSubmitting) return@setOnClickListener
             val name = binding.etFullName.text?.toString()?.trim().orEmpty()
             val email = binding.etRegEmail.text?.toString()?.trim().orEmpty()
             val pass = binding.etRegPassword.text?.toString()?.trim().orEmpty()
@@ -94,10 +98,12 @@ class RegisterActivity : AppCompatActivity() {
         authViewModel.registerState.observe(this) { resource ->
             when (resource) {
                 is Resource.Loading -> {
+                    isSubmitting = true
                     binding.progressBarRegister.visibility = View.VISIBLE
                     binding.btnRegister.isEnabled = false
                 }
                 is Resource.Success -> {
+                    isSubmitting = false
                     binding.progressBarRegister.visibility = View.GONE
                     binding.btnRegister.isEnabled = true
                     Toast.makeText(this, getString(R.string.success_register), Toast.LENGTH_SHORT).show()
@@ -107,6 +113,7 @@ class RegisterActivity : AppCompatActivity() {
                     finish()
                 }
                 is Resource.Error -> {
+                    isSubmitting = false
                     binding.progressBarRegister.visibility = View.GONE
                     binding.btnRegister.isEnabled = true
                     Snackbar.make(binding.root, resource.message ?: getString(R.string.error_register_failed), Snackbar.LENGTH_LONG).show()

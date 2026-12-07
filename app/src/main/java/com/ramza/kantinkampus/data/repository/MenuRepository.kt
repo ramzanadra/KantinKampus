@@ -5,6 +5,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
 import com.ramza.kantinkampus.KantinKampusApp
 import com.ramza.kantinkampus.data.model.MenuItem
+import com.ramza.kantinkampus.utils.FirebaseConfigUtils
 import com.ramza.kantinkampus.utils.Resource
 import java.util.UUID
 
@@ -37,7 +38,7 @@ class MenuRepository {
         callback: (Resource<List<MenuItem>>) -> Unit
     ) {
         val firestore = getFirestore()
-        if (firestore != null) {
+        if (firestore != null && !FirebaseConfigUtils.isDummyFirebaseConfig()) {
             firestore.collection("menus").get()
                 .addOnSuccessListener { snapshot ->
                     var list = snapshot.documents.mapNotNull { it.toObject(MenuItem::class.java) }
@@ -60,7 +61,7 @@ class MenuRepository {
 
     fun getMenuById(menuId: String, callback: (Resource<MenuItem>) -> Unit) {
         val firestore = getFirestore()
-        if (firestore != null) {
+        if (firestore != null && !FirebaseConfigUtils.isDummyFirebaseConfig()) {
             firestore.collection("menus").document(menuId).get()
                 .addOnSuccessListener { doc ->
                     val item = doc.toObject(MenuItem::class.java)
@@ -108,13 +109,13 @@ class MenuRepository {
 
         // Save to Firestore
         val firestore = getFirestore()
-        if (firestore != null) {
+        if (firestore != null && !FirebaseConfigUtils.isDummyFirebaseConfig()) {
             firestore.collection("menus").document(finalItem.menuId).set(finalItem)
                 .addOnSuccessListener {
                     callback(Resource.Success(finalItem))
                 }
-                .addOnFailureListener {
-                    callback(Resource.Success(finalItem))
+                .addOnFailureListener { e ->
+                    callback(Resource.Error(e.localizedMessage ?: "Gagal menyimpan menu ke server"))
                 }
         } else {
             callback(Resource.Success(finalItem))
@@ -122,16 +123,22 @@ class MenuRepository {
     }
 
     fun deleteMenu(menuId: String, callback: (Resource<Boolean>) -> Unit) {
-        val list = prefHelper.getMenus()
-        list.removeAll { it.menuId == menuId }
-        prefHelper.saveMenus(list)
-
         val firestore = getFirestore()
-        if (firestore != null) {
+        if (firestore != null && !FirebaseConfigUtils.isDummyFirebaseConfig()) {
             firestore.collection("menus").document(menuId).delete()
-                .addOnSuccessListener { callback(Resource.Success(true)) }
-                .addOnFailureListener { callback(Resource.Success(true)) }
+                .addOnSuccessListener {
+                    val list = prefHelper.getMenus()
+                    list.removeAll { it.menuId == menuId }
+                    prefHelper.saveMenus(list)
+                    callback(Resource.Success(true))
+                }
+                .addOnFailureListener { e ->
+                    callback(Resource.Error(e.localizedMessage ?: "Gagal menghapus menu"))
+                }
         } else {
+            val list = prefHelper.getMenus()
+            list.removeAll { it.menuId == menuId }
+            prefHelper.saveMenus(list)
             callback(Resource.Success(true))
         }
     }
@@ -141,14 +148,22 @@ class MenuRepository {
         val index = list.indexOfFirst { it.menuId == menuId }
         if (index >= 0) {
             val updated = list[index].copy(available = isAvailable, updatedAt = System.currentTimeMillis())
-            list[index] = updated
-            prefHelper.saveMenus(list)
-
             val firestore = getFirestore()
-            if (firestore != null) {
+            if (firestore != null && !FirebaseConfigUtils.isDummyFirebaseConfig()) {
                 firestore.collection("menus").document(menuId).update("available", isAvailable)
+                    .addOnSuccessListener {
+                        list[index] = updated
+                        prefHelper.saveMenus(list)
+                        callback(Resource.Success(true))
+                    }
+                    .addOnFailureListener { e ->
+                        callback(Resource.Error(e.localizedMessage ?: "Gagal memperbarui ketersediaan menu"))
+                    }
+            } else {
+                list[index] = updated
+                prefHelper.saveMenus(list)
+                callback(Resource.Success(true))
             }
-            callback(Resource.Success(true))
         } else {
             callback(Resource.Error("Menu tidak ditemukan"))
         }

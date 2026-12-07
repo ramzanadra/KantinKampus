@@ -9,11 +9,19 @@ import com.ramza.kantinkampus.data.model.MenuItem
 class CartRepository {
 
     private val prefHelper = KantinKampusApp.prefHelper
-    private val _cartItems = MutableLiveData<List<CartItem>>()
-    val cartItems: LiveData<List<CartItem>> = _cartItems
+
+    companion object {
+        private val sharedCartItems = MutableLiveData<List<CartItem>>()
+        private var isInitialized = false
+    }
+
+    val cartItems: LiveData<List<CartItem>> = sharedCartItems
 
     init {
-        _cartItems.value = prefHelper.getCart()
+        if (!isInitialized) {
+            sharedCartItems.value = prefHelper.getCart()
+            isInitialized = true
+        }
     }
 
     fun addToCart(menu: MenuItem, quantity: Int = 1) {
@@ -25,7 +33,7 @@ class CartRepository {
             current.add(CartItem(menu = menu, quantity = quantity))
         }
         prefHelper.saveCart(current)
-        _cartItems.value = current
+        sharedCartItems.value = current
     }
 
     fun updateQuantity(menuId: String, newQuantity: Int) {
@@ -38,7 +46,7 @@ class CartRepository {
                 current[index].quantity = newQuantity
             }
             prefHelper.saveCart(current)
-            _cartItems.value = current
+            sharedCartItems.value = current
         }
     }
 
@@ -46,15 +54,15 @@ class CartRepository {
         val current = prefHelper.getCart()
         current.removeAll { it.menu.menuId == menuId }
         prefHelper.saveCart(current)
-        _cartItems.value = current
+        sharedCartItems.value = current
     }
 
     fun clearCart() {
         prefHelper.clearCart()
-        _cartItems.value = emptyList()
+        sharedCartItems.value = emptyList()
     }
 
     fun getTotal(): Double {
-        return _cartItems.value?.sumOf { it.subtotal } ?: 0.0
+        return sharedCartItems.value?.sumOf { it.subtotal } ?: 0.0
     }
 }

@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootDetail"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/background"
+    android:orientation="vertical">
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginBottom="80dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -27,12 +30,14 @@
             <!-- Floating Back Button -->
             <ImageButton
                 android:id="@+id/btnBackDetail"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="36dp"
+                android:layout_marginTop="16dp"
                 android:background="@drawable/bg_quantity_button"
                 android:contentDescription="Kembali"
+                android:padding="12dp"
+                android:scaleType="centerInside"
                 android:src="@drawable/ic_arrow_back"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
@@ -181,10 +186,12 @@
 
                         <ImageButton
                             android:id="@+id/btnDetailMinus"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:background="@drawable/bg_quantity_button"
                             android:contentDescription="Kurang"
+                            android:padding="12dp"
+                            android:scaleType="centerInside"
                             android:src="@drawable/ic_remove"
                             app:tint="@color/primary" />
 
@@ -200,10 +207,12 @@
 
                         <ImageButton
                             android:id="@+id/btnDetailPlus"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:background="@drawable/bg_quantity_button"
                             android:contentDescription="Tambah"
+                            android:padding="12dp"
+                            android:scaleType="centerInside"
                             android:src="@drawable/ic_add"
                             app:tint="@color/primary" />
                     </LinearLayout>
@@ -216,53 +225,74 @@
 
     <!-- Bottom Action Bar -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardDetailBottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
+        app:cardBackgroundColor="@color/surface"
         app:cardCornerRadius="0dp"
         app:cardElevation="10dp">
 
         <LinearLayout
+            android:id="@+id/layoutDetailBottomContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/surface"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:padding="16dp">
 
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tvDetailUnavailableReason"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_marginBottom="8dp"
+                android:text="@string/item_unavailable_warning"
+                android:textColor="@color/error"
+                android:textSize="12sp"
+                android:visibility="gone" />
 
-                <TextView
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/total_label"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvDetailSubtotal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-black"
+                        android:textColor="@color/primary"
+                        android:textSize="18sp"
+                        tools:text="Rp 15.000" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAddToCart"
+                    style="@style/Widget.KantinKampus.Button"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/total_label"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tvDetailSubtotal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-black"
-                    android:textColor="@color/primary"
-                    android:textSize="18sp"
-                    tools:text="Rp 15.000" />
+                    android:minWidth="48dp"
+                    android:minHeight="@dimen/button_height"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="@string/btn_add_to_cart"
+                    app:icon="@drawable/ic_cart" />
             </LinearLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAddToCart"
-                style="@style/Widget.KantinKampus.Button"
-                android:layout_width="wrap_content"
-                android:layout_height="@dimen/button_height"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
-                android:text="@string/btn_add_to_cart"
-                app:icon="@drawable/ic_cart" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>

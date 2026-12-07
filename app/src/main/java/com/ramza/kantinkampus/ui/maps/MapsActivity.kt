@@ -22,6 +22,7 @@ import com.ramza.kantinkampus.R
 import com.ramza.kantinkampus.adapter.OutletAdapter
 import com.ramza.kantinkampus.data.model.Outlet
 import com.ramza.kantinkampus.databinding.ActivityMapsBinding
+import com.ramza.kantinkampus.utils.InsetUtils
 import com.ramza.kantinkampus.utils.Resource
 import com.ramza.kantinkampus.utils.SeedData
 import com.ramza.kantinkampus.viewmodel.OutletViewModel
@@ -50,6 +51,7 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         super.onCreate(savedInstanceState)
         binding = ActivityMapsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        InsetUtils.applySystemBarsPadding(binding.root, applyTop = true, applyBottom = true)
 
         setupToolbar()
         setupRecyclerView()
@@ -135,29 +137,45 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
     }
 
     private fun openDirections(outlet: Outlet) {
-        // Open Navigation Intent
-        val uri = Uri.parse("geo:${outlet.latitude},${outlet.longitude}?q=${outlet.latitude},${outlet.longitude}(${Uri.encode(outlet.name)})")
-        val mapIntent = Intent(Intent.ACTION_VIEW, uri).apply {
-            setPackage("com.google.android.apps.maps")
-        }
+        try {
+            // Open Navigation Intent
+            val uri = Uri.parse("geo:${outlet.latitude},${outlet.longitude}?q=${outlet.latitude},${outlet.longitude}(${Uri.encode(outlet.name)})")
+            val mapIntent = Intent(Intent.ACTION_VIEW, uri).apply {
+                setPackage("com.google.android.apps.maps")
+            }
 
-        if (mapIntent.resolveActivity(packageManager) != null) {
-            startActivity(mapIntent)
-        } else {
-            // General browser map fallback
-            val webUri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${outlet.latitude},${outlet.longitude}")
-            startActivity(Intent(Intent.ACTION_VIEW, webUri))
+            if (mapIntent.resolveActivity(packageManager) != null) {
+                startActivity(mapIntent)
+            } else {
+                // General browser map fallback
+                val webUri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${outlet.latitude},${outlet.longitude}")
+                startActivity(Intent(Intent.ACTION_VIEW, webUri))
+            }
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.error_open_maps_failed), Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun observeViewModel() {
         outletViewModel.outletsState.observe(this) { res ->
-            if (res is Resource.Success && !res.data.isNullOrEmpty()) {
-                outletsList = res.data
-                binding.rvMapOutlets.adapter = OutletAdapter(outletsList) { outlet ->
-                    openDirections(outlet)
+            when (res) {
+                is Resource.Success -> {
+                    if (!res.data.isNullOrEmpty()) {
+                        outletsList = res.data
+                        binding.rvMapOutlets.adapter = OutletAdapter(outletsList) { outlet ->
+                            openDirections(outlet)
+                        }
+                        displayCanteenMarkers()
+                    }
                 }
-                displayCanteenMarkers()
+                is Resource.Error -> {
+                    Toast.makeText(
+                        this,
+                        res.message ?: getString(R.string.error_load_outlets_failed),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                else -> {}
             }
         }
     }
